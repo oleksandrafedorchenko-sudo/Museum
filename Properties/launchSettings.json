@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "lab_07_museum": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
