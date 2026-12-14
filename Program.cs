@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Лабораторна робота №7, тема 28: Музей
+using System;
 using System.Text;
 
 namespace lab_07_museum
