@@ -32,7 +32,7 @@ namespace lab_07_museum
                 Console.Write("Ваш вибір: ");
 
                 // Читаємо рядок, а не int: Enter чи літера не обвалять програму
-                string choice = Console.ReadLine();
+                string? choice = Console.ReadLine();
                 if (choice != null) choice = choice.Trim();
                 Console.WriteLine();
 
@@ -178,8 +178,7 @@ namespace lab_07_museum
         static int ReadSize(string prompt, int max)
         {
             Console.Write($"{prompt} (1–{max}): ");
-            string text = Console.ReadLine();
-
+            string? text = Console.ReadLine();
             if (!int.TryParse(text, out int n))
             {
                 Console.WriteLine("Помилка: потрібно ввести ціле число.");
