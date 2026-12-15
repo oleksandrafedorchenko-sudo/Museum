@@ -1,11 +1,15 @@
-﻿// Лабораторна робота №7, тема 28: Музей
+﻿// Лабораторна робота №8, тема 28: Музей
 using System;
+using System.Globalization;
 using System.Text;
 
 namespace lab_07_museum
 {
     internal class Program
     {
+        // Умовна оцінна вартість експоната для розрахунків, грн
+        const double ItemValue = 250000;
+
         // Довідкові масиви для таблиці відвідуваності (рядки — розділи, стовпці — дні)
         static readonly string[] Sections =
         {
@@ -15,6 +19,7 @@ namespace lab_07_museum
 
         static readonly string[] Days = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд" };
 
+        // Main: тільки змінні, цикл меню і switch з однорядковими викликами
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -22,45 +27,50 @@ namespace lab_07_museum
 
             bool running = true;
 
-            // Головний цикл меню: вийти можна лише через running = false
             while (running)
             {
-                Console.WriteLine("=== Музей ===");
-                Console.WriteLine("1 — про програму");
-                Console.WriteLine("2 — таблиця вартості виставки експоната");
-                Console.WriteLine("3 — відвідуваність розділів за тиждень");
-                Console.WriteLine("0 — вихід");
-                Console.Write("Ваш вибір: ");
-
-                // Читаємо рядок, а не int: Enter чи літера не обвалять програму
-                string? choice = Console.ReadLine();
-                if (choice != null) choice = choice.Trim();
-                Console.WriteLine();
+                ShowMenu();
+                string choice = ReadMenuChoice();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-                    case "2":
-                        ShowCostTable();
-                        Pause();
-                        break;
-                    case "3":
-                        ShowAttendanceTable();
-                        Pause();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("До побачення.");
-                        break;
-                    default:
-                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
-                        Pause();
-                        break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowCostTable(); Pause(); break;
+                    case "3": ShowAttendanceTable(); Pause(); break;
+                    case "0": running = false; break;
+                    default: ShowUnknownChoice(); Pause(); break;
                 }
             }
+
+            Console.WriteLine("До побачення.");
+        }
+
+        // ---------- Меню та службові методи ----------
+
+        // Виводить головне меню
+        static void ShowMenu()
+        {
+            Console.WriteLine("=== Музей ===");
+            Console.WriteLine("1 — про програму");
+            Console.WriteLine("2 — таблиця вартості виставки експоната");
+            Console.WriteLine("3 — відвідуваність розділів за тиждень");
+            Console.WriteLine("0 — вихід");
+            Console.Write("Ваш вибір: ");
+        }
+
+        // Читає пункт меню як рядок: Enter чи літера не обвалять програму
+        static string ReadMenuChoice()
+        {
+            string? choice = Console.ReadLine();
+            Console.WriteLine();
+            if (choice == null) return "";
+            return choice.Trim();
+        }
+
+        // Повідомлення про неправильний пункт меню
+        static void ShowUnknownChoice()
+        {
+            Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
         }
 
         // Пауза перед поверненням у меню
@@ -70,6 +80,64 @@ namespace lab_07_museum
             Console.ReadKey(true);
             Console.Clear();
         }
+
+        // ---------- Читання чисел з перевіркою ----------
+
+        // Питає дробове число, поки не отримає значення в межах [min; max]
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} ({min}–{max}): ");
+                string text = Console.ReadLine() ?? "";
+
+                // Приймаємо і крапку, і кому як роздільник
+                string normalized = text.Trim().Replace(',', '.');
+
+                if (!double.TryParse(normalized, NumberStyles.Float,
+                        CultureInfo.InvariantCulture, out double value))
+                {
+                    Console.WriteLine("Помилка: потрібно ввести число.");
+                    continue;
+                }
+
+                // Запис через ! відсікає й NaN
+                if (!(value >= min && value <= max))
+                {
+                    Console.WriteLine($"Помилка: значення має бути від {min} до {max}.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        // Те саме для цілих чисел
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} ({min}–{max}): ");
+                string text = Console.ReadLine() ?? "";
+
+                if (!int.TryParse(text.Trim(), NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out int value))
+                {
+                    Console.WriteLine("Помилка: потрібно ввести ціле число.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        // ---------- Пункт 1: довідка ----------
 
         // Довідка: тема, сутності, поля головної сутності з типами
         static void ShowAbout()
@@ -89,53 +157,98 @@ namespace lab_07_museum
             Console.WriteLine($"{"Стан",-28}{"string",-8}");
             Console.WriteLine($"{"Чи виставлений",-28}{"bool",-8}");
             Console.WriteLine();
-            // Підсумкову величину звірте зі своїм рядком у документі «Наскрізний проєкт з ОПАМ»
             Console.WriteLine("Підсумкова величина: сумарна оцінна вартість експонатів.");
         }
 
-        // Табулювання: вартість страхування й охорони залежно від тривалості виставки
+        // ---------- Пункт 2: табулювання ----------
+
+        // Вартість страхування за місяць виставки: 0,4 % оцінної вартості. Тільки рахує й повертає
+        static double CalculateInsurance(double itemValue, double months)
+        {
+            return itemValue * 0.004 * months;
+        }
+
+        // Вартість охорони: фіксована частина плюс складова, що росте з часом
+        static double CalculateGuardCost(double months)
+        {
+            return 150 + 400 * Math.Sqrt(months);
+        }
+
+        // Питає межі й крок та будує таблицю
         static void ShowCostTable()
         {
-            double from = 0.5;      // початок проміжку, місяців
-            double to = 6.0;        // кінець проміжку
-            double step = 0.5;      // дробовий крок
-            double itemValue = 250000;   // умовна оцінна вартість експоната, грн
+            Console.WriteLine("Табулювання вартості виставки експоната");
+            Console.WriteLine();
 
-            Console.WriteLine("Вартість виставки експоната (оцінка 250000 грн)");
+            double start = ReadDouble("Початок, місяців", 0.1, 60);
+            double end = ReadDouble("Кінець, місяців", start, 60);
+            double step = ReadDouble("Крок, місяців", 0.1, 60);
+
+            Console.WriteLine();
+            PrintCostTable(start, end, step);
+        }
+
+        // Друкує таблицю: початок, кінець і крок приходять параметрами
+        static void PrintCostTable(double start, double end, double step)
+        {
+            Console.WriteLine($"Вартість виставки експоната (оцінка {ItemValue:F0} грн)");
             Console.WriteLine();
             Console.WriteLine($"{"Місяців",10}{"Страхування, грн",20}{"Охорона, грн",18}");
             Console.WriteLine(new string('-', 48));
 
             // 1e-9 — запас, щоб остання стрічка не зникла через неточність double
-            for (double x = from; x <= to + 1e-9; x += step)
+            for (double x = start; x <= end + 1e-9; x += step)
             {
-                double insurance = itemValue * 0.004 * x;      // 0,4 % вартості за місяць
-                double guard = 150 + 400 * Math.Sqrt(x);       // фіксована частина + зростання з часом
-                Console.WriteLine($"{x,10:F1}{insurance,20:F2}{guard,18:F2}");
+                double insurance = CalculateInsurance(ItemValue, x);
+                double guard = CalculateGuardCost(x);
+                Console.WriteLine($"{x,10:F2}{insurance,20:F2}{guard,18:F2}");
             }
         }
 
-        // Таблиця з двома входами: розділи × дні тижня, з підсумками
+        // ---------- Пункт 3: таблиця з двома входами ----------
+
+        // Питає розміри та будує таблицю
         static void ShowAttendanceTable()
         {
-            int rows = ReadSize("Кількість розділів (рядків)", Sections.Length);
-            if (rows == 0) return;
-
-            int cols = ReadSize("Кількість днів (стовпців)", Days.Length);
-            if (cols == 0) return;
+            int rows = ReadInt("Кількість розділів", 1, Sections.Length);
+            int cols = ReadInt("Кількість днів", 1, Days.Length);
 
             Console.WriteLine();
             Console.WriteLine("Відвідувачі розділів за тиждень (умовні дані)");
             Console.WriteLine();
+            PrintAttendanceTable(rows, cols);
+        }
 
-            // Шапка друкується до зовнішнього циклу
+        // Повна ширина таблиці в символах
+        static int TableWidth(int cols)
+        {
+            return 14 + 8 * (cols + 1);
+        }
+
+        // Умовна кількість відвідувачів: у вихідні (Сб, Нд) більше
+        static int CalculateVisitors(int row, int col)
+        {
+            int value = 20 + (row * 37 + col * 53) % 60;
+            if (col >= 5) value += 40;
+            return value;
+        }
+
+        // Шапка таблиці: назви днів і роздільна лінія
+        static void PrintAttendanceHeader(int cols)
+        {
             Console.Write($"{"",-14}");
             for (int c = 0; c < cols; c++)
             {
                 Console.Write($"{Days[c],8}");
             }
             Console.WriteLine($"{"Разом",8}");
-            Console.WriteLine(new string('-', 14 + 8 * (cols + 1)));
+            Console.WriteLine(new string('-', TableWidth(cols)));
+        }
+
+        // Таблиця розділи × дні з підсумками по рядках і стовпцях
+        static void PrintAttendanceTable(int rows, int cols)
+        {
+            PrintAttendanceHeader(cols);
 
             int[] colSums = new int[cols];  // підсумки по стовпцях
             int grandTotal = 0;             // загальний підсумок
@@ -147,55 +260,23 @@ namespace lab_07_museum
 
                 for (int c = 0; c < cols; c++)
                 {
-                    int visitors = Visitors(r, c);
-                    Console.Write($"{visitors,8}");   // Write, а не WriteLine
+                    int visitors = CalculateVisitors(r, c);
+                    Console.Write($"{visitors,8}");
                     rowSum += visitors;
                     colSums[c] += visitors;
                 }
 
-                Console.WriteLine($"{rowSum,8}");     // перехід на новий рядок — після внутрішнього циклу
+                Console.WriteLine($"{rowSum,8}");
                 grandTotal += rowSum;
             }
 
-            // Рядок підсумків, вирівняний зі стовпцями
-            Console.WriteLine(new string('-', 14 + 8 * (cols + 1)));
+            Console.WriteLine(new string('-', TableWidth(cols)));
             Console.Write($"{"Разом",-14}");
             for (int c = 0; c < cols; c++)
             {
                 Console.Write($"{colSums[c],8}");
             }
             Console.WriteLine($"{grandTotal,8}");
-        }
-
-        // Умовна кількість відвідувачів: у вихідні (Сб, Нд) більше
-        static int Visitors(int row, int col)
-        {
-            int value = 20 + (row * 37 + col * 53) % 60;
-            if (col >= 5) value += 40;
-            return value;
-        }
-
-        // Читає розмір таблиці від 1 до max. Повертає 0 при помилці (і пише повідомлення)
-        static int ReadSize(string prompt, int max)
-        {
-            Console.Write($"{prompt} (1–{max}): ");
-            string? text = Console.ReadLine();
-            if (!int.TryParse(text, out int n))
-            {
-                Console.WriteLine("Помилка: потрібно ввести ціле число.");
-                return 0;
-            }
-            if (n <= 0)
-            {
-                Console.WriteLine("Помилка: число має бути більшим за нуль.");
-                return 0;
-            }
-            if (n > max)
-            {
-                Console.WriteLine($"Помилка: максимум — {max}.");
-                return 0;
-            }
-            return n;
         }
     }
 }
