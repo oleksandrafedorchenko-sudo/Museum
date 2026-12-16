@@ -1,6 +1,5 @@
 ﻿// Лабораторна робота №8, тема 28: Музей
 using System;
-using System.Globalization;
 using System.Text;
 
 namespace lab_07_museum
@@ -81,64 +80,47 @@ namespace lab_07_museum
             Console.Clear();
         }
 
-        // ---------- Читання чисел з перевіркою ----------
-
-        // Питає дробове число, поки не отримає значення в межах [min; max]
-        static double ReadDouble(string prompt, double min, double max)
-        {
-            while (true)
-            {
-                Console.Write($"{prompt} ({min}–{max}): ");
-                string text = Console.ReadLine() ?? "";
-
-                // Приймаємо і крапку, і кому як роздільник
-                string normalized = text.Trim().Replace(',', '.');
-
-                if (!double.TryParse(normalized, NumberStyles.Float,
-                        CultureInfo.InvariantCulture, out double value))
-                {
-                    Console.WriteLine("Помилка: потрібно ввести число.");
-                    continue;
-                }
-
-                // Запис через ! відсікає й NaN
-                if (!(value >= min && value <= max))
-                {
-                    Console.WriteLine($"Помилка: значення має бути від {min} до {max}.");
-                    continue;
-                }
-
-                return value;
-            }
-        }
-
-        // Те саме для цілих чисел
+        // Читає розмір таблиці від 1 до max. Повертає 0 при помилці (і пише повідомлення)
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
             {
-                Console.Write($"{prompt} ({min}–{max}): ");
-                string text = Console.ReadLine() ?? "";
+                Console.Write($"{prompt} ({min}..{max}): ");
+                string? text = Console.ReadLine();
 
-                if (!int.TryParse(text.Trim(), NumberStyles.Integer,
-                        CultureInfo.InvariantCulture, out int value))
+                if (!int.TryParse(text, out int n))
                 {
                     Console.WriteLine("Помилка: потрібно ввести ціле число.");
                     continue;
                 }
-
-                if (value < min || value > max)
+                if (n < min || n > max)
                 {
-                    Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                    Console.WriteLine($"Помилка: число має бути в межах від {min} до {max}.");
                     continue;
                 }
-
-                return value;
+                return n;
             }
         }
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} ({min}..{max}): ");
+                string? text = Console.ReadLine();
 
-        // ---------- Пункт 1: довідка ----------
-
+                if (!double.TryParse(text, out double n))
+                {
+                    Console.WriteLine("Помилка: потрібно ввести число.");
+                    continue;
+                }
+                if (n < min || n > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути в межах від {min} до {max}.");
+                    continue;
+                }
+                return n;
+            }
+        }
         // Довідка: тема, сутності, поля головної сутності з типами
         static void ShowAbout()
         {
@@ -174,18 +156,10 @@ namespace lab_07_museum
             return 150 + 400 * Math.Sqrt(months);
         }
 
-        // Питає межі й крок та будує таблицю
+        // Будує таблицю на фіксованому проміжку
         static void ShowCostTable()
         {
-            Console.WriteLine("Табулювання вартості виставки експоната");
-            Console.WriteLine();
-
-            double start = ReadDouble("Початок, місяців", 0.1, 60);
-            double end = ReadDouble("Кінець, місяців", start, 60);
-            double step = ReadDouble("Крок, місяців", 0.1, 60);
-
-            Console.WriteLine();
-            PrintCostTable(start, end, step);
+            PrintCostTable(0.5, 6.0, 0.5);
         }
 
         // Друкує таблицю: початок, кінець і крок приходять параметрами
@@ -201,7 +175,7 @@ namespace lab_07_museum
             {
                 double insurance = CalculateInsurance(ItemValue, x);
                 double guard = CalculateGuardCost(x);
-                Console.WriteLine($"{x,10:F2}{insurance,20:F2}{guard,18:F2}");
+                Console.WriteLine($"{x,10:F1}{insurance,20:F2}{guard,18:F2}");
             }
         }
 
@@ -210,10 +184,9 @@ namespace lab_07_museum
         // Питає розміри та будує таблицю
         static void ShowAttendanceTable()
         {
-            int rows = ReadInt("Кількість розділів", 1, Sections.Length);
-            int cols = ReadInt("Кількість днів", 1, Days.Length);
+            int rows = ReadInt("Кількість розділів (рядків)", 1, Sections.Length); if (rows == 0) return;
 
-            Console.WriteLine();
+            int cols = ReadInt("Кількість днів (стовпців)", 1, Days.Length); Console.WriteLine();
             Console.WriteLine("Відвідувачі розділів за тиждень (умовні дані)");
             Console.WriteLine();
             PrintAttendanceTable(rows, cols);
