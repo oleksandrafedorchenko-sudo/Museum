@@ -23,9 +23,10 @@ namespace lab_07_museum
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
-
             bool running = true;
-
+            const int Capacity = 100;
+            double[] values = new double[Capacity];
+            int count = 0;
             while (running)
             {
                 ShowMenu();
@@ -36,6 +37,15 @@ namespace lab_07_museum
                     case "1": ShowAbout(); Pause(); break;
                     case "2": ShowCostTable(); Pause(); break;
                     case "3": ShowAttendanceTable(); Pause(); break;
+                    case "4":
+                        double newPrice = ReadDouble("Оцінна вартість експоната, грн", 1, 100000000);
+                        AddValue(values, ref count, newPrice, Capacity);
+                        Pause();
+                        break;
+                    case "5":
+                        PrintValuesTable(values, count);
+                        Pause();
+                        break;
                     case "0": running = false; break;
                     default: ShowUnknownChoice(); Pause(); break;
                 }
@@ -53,6 +63,8 @@ namespace lab_07_museum
             Console.WriteLine("1 — про програму");
             Console.WriteLine("2 — таблиця вартості виставки експоната");
             Console.WriteLine("3 — відвідуваність розділів за тиждень");
+            Console.WriteLine("4 — додати оцінну вартість експоната");
+            Console.WriteLine("5 — показати таблицю оцінних вартостей");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -250,6 +262,33 @@ namespace lab_07_museum
                 Console.Write($"{colSums[c],8}");
             }
             Console.WriteLine($"{grandTotal,8}");
+        }
+
+        static void AddValue(double[] values, ref int count, double newValue, int capacity)
+        {
+            if (count >= capacity)
+            {
+                Console.WriteLine("Помилка: масив заповнений (максимум 100 записів).");
+                return;
+            }
+            values[count] = newValue;
+            count++;
+            Console.WriteLine($"Додано експонат вартістю {newValue:F2} грн. Усього записів: {count}.");
+        }
+
+        static void PrintValuesTable(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список оцінних вартостей порожній.");
+                return;
+            }
+            Console.WriteLine($"{"№",4}{"Оцінна вартість, грн",24}");
+            Console.WriteLine(new string('-', 28));
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,4}{values[i],24:F2}");
+            }
         }
     }
 }
